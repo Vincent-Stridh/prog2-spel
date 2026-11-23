@@ -1,0 +1,56 @@
+class MapGenerator
+  TILES = {
+    water: "~",
+    sand: ".",
+    grass: ",",
+    forest: "T",
+    mountain: "^"
+  }.freeze
+
+  WEIGHTS = [
+    [:water, 25],
+    [:sand, 10],
+    [:grass, 35],
+    [:forest, 20],
+    [:mountain, 10]
+  ].freeze
+
+  def initialize(width: 40, height: 15, seed: Random.new_seed)
+    @width = width
+    @height = height
+    @seed = seed
+    @rng = Random.new(seed)
+  end
+
+  attr_reader :width, :height, :seed
+
+  def generate
+    total_weight = WEIGHTS.sum { |_, w| w }
+
+    Array.new(@height) do
+      Array.new(@width) do
+        roll = @rng.rand(total_weight)
+        pick_terrain(roll)
+      end
+    end
+  end
+
+  def render(grid = generate)
+    grid.map { |row| row.map { |tile| TILES[tile] }.join }.join("\n")
+  end
+
+  private
+
+  def pick_terrain(roll)
+    cumulative = 0
+    WEIGHTS.each do |terrain, weight|
+      cumulative += weight
+      return terrain if roll < cumulative
+    end
+    WEIGHTS.last.first
+  end
+end
+
+gen = MapGenerator.new(width: 50, height: 12, seed: 42)
+puts "Seed: #{gen.seed}"
+puts gen.render

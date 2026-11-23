@@ -1,0 +1,29 @@
+require "Gosu"
+require "rufus/lua"
+
+class MapMaker
+  def Map
+    
+  end
+end
+
+class Game < Gosu::Window
+  def initialize
+    super(800,600)
+    @lua = Rufus::Lua::State.new
+    @lua.eval(File.read('dungeon_generator.lua'))
+  
+    @lua.eval("new_dungeon()")
+  end
+
+  def update
+    
+  end
+
+  def draw
+    @character.draw_rot()
+    @map.draw_rot()
+  end
+end
+
+Game.new.show
